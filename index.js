@@ -2,6 +2,7 @@ const yaml = require("js-yaml");
 const Validator = require("./Validator");
 const fs = require("fs");
 const path = require("path");
+const { getSchedule } = require("mvhs-schedule");
 
 const filesNeedFixing = [];
 
@@ -54,6 +55,17 @@ for (let key in directory) {
   if (typeof directory[key].live === "boolean" && !directory[key].live) {
     // doesn't add it but still checks for errors iff validateAll
     if (validateAll) loadSchool(folder);
+    continue;
+  }
+
+  if (key === "mvhs") {
+    const scheduleData = getSchedule();
+    obj[key] = {
+      name: directory[key].name,
+      school: JSON.stringify(yaml.safeLoad(readFile(`./data/${folder}/school.yml`))),
+      schedule: JSON.stringify(scheduleData.schedule),
+      periods: JSON.stringify(scheduleData.periods),
+    };
     continue;
   }
 
